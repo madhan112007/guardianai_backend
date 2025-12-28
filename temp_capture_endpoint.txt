@@ -1,0 +1,24 @@
+    @PostMapping("/capture-payment")
+    public ResponseEntity<Map<String, Object>> capturePayment(@RequestBody Map<String, Object> request) {
+        try {
+            String paymentId = (String) request.get("paymentId");
+            String orderId = (String) request.get("orderId");
+            Double amount = ((Number) request.get("amount")).doubleValue();
+            
+            log.info("Capturing Razorpay payment: {} for order: {}", paymentId, orderId);
+            
+            Map<String, Object> captureResult = upiService.captureRazorpayPayment(paymentId, orderId, amount);
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.putAll(captureResult);
+            
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            log.error("Error capturing payment", e);
+            return ResponseEntity.ok(Map.of(
+                "success", false,
+                "message", "Payment capture failed: " + e.getMessage()
+            ));
+        }
+    }
